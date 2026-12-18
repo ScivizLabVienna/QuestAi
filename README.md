@@ -1,5 +1,7 @@
 # QuestAi
 
+**For new agents** · [Copy the handover prompt](HANDOVER.md#copy-this-prompt-to-a-new-agent) · [Test on a headset](docs/HEADSET_TESTS.md) · [Research and platform references](docs/REFERENCES.md) · [Record a benchmark](benchmarks/TEMPLATE.md)
+
 **Hands-only generative art for Quest 2 and Quest 3S** · Native OpenXR prototype · 0.2
 
 An artwork is a standalone Android app. It contains one small, trained model, its stereo renderer and an audio synthesizer. Every finger can change the picture and sound continuously. There is no start gesture, menu, controller binding or haptic output. Pinching is optional. No server, PC, model download or network permission is needed by the artwork during use.
@@ -17,7 +19,7 @@ Enable hand tracking in headset settings. Launch an installed artwork in a clear
 
 | Movement | Response |
 |---|---|
-| Bend or fan one finger, including a thumb | Each digit modulates a different group of six strands, a fingertip glow and a separate pitch in a ten-voice mix. |
+| Bend or fan one finger, including a thumb | Each digit modulates a different group of six strands, a fingertip glow and the level of a distinct tone in a ten-voice mix. |
 | Sweep, lift, reach or retract | The form follows the palm or the midpoint of two palms in three dimensions. Fingertip speed changes the animation. |
 | Roll the wrists | Palm orientation changes colour in opposite directions in the two works. |
 | Separate the hands or bring them together | Separation affects Tide’s radius and Lattice’s weave. Turning palms toward each other changes the form or its glow. |
