@@ -7,7 +7,7 @@ The following measurements come from a Linux x86-64 development host with GCC, G
 | Command | Coverage |
 |---|---|
 | make test | Both INT8 models, CSV retraining, individual digits, speed limits, tracking gaps, palm transforms and ten musical voices |
-| make hands | OpenXR sample decoder, tracked and invalid poses, quaternion normalization, pinch, palm and extension features |
+| make hands | OpenXR sample decoder, tracked and invalid poses, quaternion normalization, pinch, palm and extension features. Synthetic LOCAL origin changes check for false head, palm and fingertip motion at 72 and 90 simulated samples/s. |
 | make render | Compiles GLES shaders, checks distinct stereo frames, checks every digit changes pixels and verifies missing hands clear. Saves left-eye PPMs under build/ |
 | PREVIEW_VIDEO=1 make render | Also produces two 10-second MP4s using the same ten-finger motion with a center view and synthesized sound. Requires ffmpeg with libx264 and about 1 GB of temporary space |
 | make demos | Regenerates both tracked model headers from their synthetic targets |

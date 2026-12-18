@@ -23,7 +23,9 @@ struct Performance {
 inline Performance sample(const ArtPose& p,const ArtPose& l,float dt,int style) {
     Performance out{};
     float *x=out.x;
-    const bool continuous=dt>.001f && dt<.1f && l.head && p.head;
+    // A recenter changes coordinates, not posture. Drop only the derivatives
+    // spanning that boundary; keep this pose as the next movement baseline.
+    const bool continuous=dt>.001f && dt<.1f && l.head && p.head && !p.localSpaceChanged;
     if(continuous){
         x[TRANSLATION]=norm(p.hx-l.hx,p.hy-l.hy,p.hz-l.hz)/(1.5f*dt);
         float dot=std::fabs(p.qw*l.qw+p.qx*l.qx+p.qy*l.qy+p.qz*l.qz);

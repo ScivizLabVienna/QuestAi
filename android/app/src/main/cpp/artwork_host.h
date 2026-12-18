@@ -18,6 +18,7 @@ struct ArtPose {
     float rnormalX,rnormalY,rnormalZ;
     bool lshape,rshape;    // finger extension available
     bool lorient,rorient;  // palm normal available
+    bool localSpaceChanged; // first sample in a new LOCAL frame of reference
     ArtJoint joints[2][26]; // left and right, palm through little fingertip
 };
 void art_start(android_app* app);
