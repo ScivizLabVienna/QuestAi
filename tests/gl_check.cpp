@@ -30,6 +30,67 @@ void modal_output(float hz,float volume){
 void modal_read(float& mic,float& l,float& d,bool& m,bool& c){
     mic=0;l=.5f;d=0;m=c=false;
 }
+// Test the real artwork-to-audio targets, not a pre-zeroed mixer input.
+static void checkRelease(int rate){
+    art_focus(false);art_focus(true);
+    auto both=performance_pose(1.f),right=both;
+    right.left=right.lorient=right.ltips=right.lshape=false;
+    for(auto& joint:right.joints[0])joint={};
+    ArtPose rest{};rest.head=true;rest.qw=1;
+    int frame=0;
+    auto update=[&](const ArtPose& pose){art_update(200.+(++frame)/double(rate),pose);};
+    for(int k=0;k<rate;k++)update(both);
+    float before[10];
+    for(int i=0;i<10;i++){
+        before[i]=gains[i];
+        assert(before[i]>0);
+    }
+    update(right);
+    for(int i=0;i<5;i++)assert(gains[i]>0 && gains[i]<before[i]);
+    for(int k=1;k<2*rate;k++)update(right);
+    for(int i=0;i<5;i++){
+        assert(gains[i]==0);
+        assert(gains[i+5]>=before[i+5]);
+    }
+    for(int k=0;k<2*rate;k++)update(rest);
+    for(float a:gains)assert(a==0);
+    // A very small *live* input must not be treated as silence.
+    auto quiet=rest;
+    auto& tip=quiet.joints[0][XR_HAND_JOINT_INDEX_TIP_EXT];
+    tip.position=true;
+    update(quiet);
+    tip.x=1e-7f;
+    update(quiet);
+    assert(gains[1]>0 && gains[1]<1e-5f);
+    update(rest);
+    for(float a:gains)assert(a==0);
+    update(both);
+    for(int i=0;i<10;i++)assert(gains[i]>0 && gains[i]<before[i]);
+    std::printf("PASS. Hand release, silence and re-entry at %d simulated samples/s.\n",rate);
+}
+// Isolate finger output from the continuous base tone. Feed the block mixer
+// the most recent artwork gains at 48 kHz, without an Android audio stream.
+static void checkRestMix(int rate){
+    art_focus(false);art_focus(true);
+    ArtPose rest{};rest.head=true;rest.qw=1;
+    const auto held=performance_pose(1.f);
+    FingerVoices voices;
+    constexpr int sr=48000;
+    int last=-1;
+    double power=0;
+    for(int k=0;k<17*rate;k++){
+        art_update(200.+k/double(rate),k<rate || k>=16*rate ? held : rest);
+        for(int j=k*sr/rate;j<(k+1)*sr/rate;j++){
+            if(j%240==0)voices.prepare(sr,gains);
+            const float s=voices.mix(0.f,123.45f);
+            assert(std::isfinite(s) && std::abs(s)<=1);
+            if(k>=16*rate)power+=double(s)*s;
+            else if(s!=0)last=j;
+        }
+    }
+    std::printf("%d Hz simulation: last finger sample %d, return RMS %.8f\n",rate,last,std::sqrt(power/sr));
+    assert(last>=sr && last<3*sr && power>0);
+}
 int main(int argc,char **argv){
     constexpr int W=960,H=720;
     auto display=eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -120,6 +181,10 @@ int main(int argc,char **argv){
     ribbons.stop();
     art_update(104.,ArtPose{});
     for(float a:gains)assert(a==0);
+    for(int rate:{72,90}){
+        checkRelease(rate);
+        checkRestMix(rate);
+    }
     art_focus(false);art_stop();
     glDeleteTextures(1,&tex);glDeleteFramebuffers(1,&fbo);
     eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);

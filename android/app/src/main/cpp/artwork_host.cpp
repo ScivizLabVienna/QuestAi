@@ -185,6 +185,9 @@ void art_update(double time,const ArtPose& p){
     for(int i=0;i<10;i++){
         const float delta=movement.accents[i]-a.accents[i];
         a.accents[i]+=delta*(1-std::exp(-dt/(delta>0?.033f:.10f)));
+        // Exponential release can stall at a tiny positive target. Let the
+        // voice finish its own release, without gating quiet live controls.
+        if(movement.accents[i]==0.f && a.accents[i]<1e-5f) a.accents[i]=0.f;
     }
     a.fade=std::min(1.f,a.fade+dt*1.4f);
     modal_fingers(a.accents);
