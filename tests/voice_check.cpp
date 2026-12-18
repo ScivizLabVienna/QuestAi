@@ -33,6 +33,24 @@ int main() {
         assert(last==0.f && voices.mix(-.75f,120.f)==-.75f);
     }
 
+    // Repeated snapshots with no hands must not cut off a release tail.
+    // The same envelopes run continuously on the reference mixer.
+    for(int digit:{0,4,5,9}) {
+        FingerVoices reference,blocks;
+        float a[10]{};
+        a[digit]=1.f;
+        for(int k=0;k<160;k++) {
+            const float* gains=(k<4 || k==150) ? a : nullptr;
+            if(k==0 || k==4 || k==150 || k==151) reference.prepare(rate,gains);
+            blocks.prepare(rate,gains);
+            for(int i=0;i<240;i++) {
+                const float expected=reference.mix(.25f,120.f);
+                assert(blocks.mix(.25f,120.f)==expected);
+                if(k==5 && i==0) assert(expected!=.25f);
+                if(k==149) assert(expected==.25f);
+            }
+        }
+    }
     for(int sr:{8000,44100,48000,96000}) {
         FingerVoices voices;
         float a[10]={NAN,INFINITY,-1.f};

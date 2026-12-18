@@ -17,9 +17,17 @@ public:
         invRate=1.f/rate;
         attack=1.f-std::exp(-invRate/.012f);
         release=1.f-std::exp(-invRate/.045f);
+        // A silent voice cannot wake until the next snapshot. Include release
+        // tails, and keep the original summation order for every active digit.
+        first=count;
+        end=0;
         for(int i=0;i<count;++i) {
             const float a=accents ? accents[i] : 0.f;
             target[i]=std::isfinite(a) ? std::clamp(a,0.f,1.f) : 0.f;
+            if(target[i]!=0.f || envelope[i]!=0.f) {
+                first=std::min(first,i);
+                end=i+1;
+            }
         }
     }
 
@@ -27,7 +35,7 @@ public:
     // Divide by the sum of weights to keep every combination within its peak.
     float mix(float base,float hz) {
         float weight=1.f, sum=base;
-        for(int i=0;i<count;++i) {
+        for(int i=first;i<end;++i) {
             float& a=envelope[i];
             if(a==0.f && target[i]==0.f) continue;
             a+=(target[i]-a)*(target[i]>a ? attack : release);
@@ -54,5 +62,6 @@ private:
     static constexpr int points=512;
     float wave[points+1]{}; // Duplicate the zero crossing for interpolation.
     float phase[count]{},envelope[count]{},target[count]{};
+    int first=count,end=0;
     float invRate=0,attack=0,release=0;
 };
