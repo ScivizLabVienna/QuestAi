@@ -1,0 +1,21 @@
+# Host and Android build products
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+*.apks
+dist/
+
+# Workstation settings and signing material
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.pem
+.env
+.env.*
+.idea/
+*.iml
+.DS_Store

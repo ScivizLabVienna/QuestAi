@@ -1,0 +1,65 @@
+name: Verify
+
+'on': [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: make test
+      - name: Exercise OpenXR joints and stereo shaders on Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libopenxr-dev libegl-dev libgles-dev libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 make hands render
+
+  android:
+    needs: host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        piece: [tide, lattice]
+    env:
+      PIECE: ${{ matrix.piece }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Select JDK 17 and install Android toolchain
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;34.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Assemble all sensing flavors
+        run: |
+          gradle -p android --no-daemon -Ppiece="$PIECE" \
+            :app:assembleMotionDebug :app:assembleSoundDebug :app:assembleVisionDebug
+      - name: Check packaged permissions and stage APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for flavor in motion sound vision; do
+            apk="android/app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk"
+            "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | sh tests/check_permissions.sh "$flavor"
+            cp "$apk" "dist/$PIECE-$flavor-debug.apk"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.piece }}-debug
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 3
