@@ -1,10 +1,12 @@
 # QuestAi
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![Verify builds and host tests](https://github.com/ScivizLabVienna/QuestAi/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/ScivizLabVienna/QuestAi/actions/workflows/verify.yml)
+[![Target: Quest 2 and 3S](https://img.shields.io/badge/Target-Quest_2_%2B_3S-2676a4.svg)](docs/HEADSET_TESTS.md)
+
 **For new agents** · [Copy the handover prompt](HANDOVER.md#copy-this-prompt-to-a-new-agent) · [Test on a headset](docs/HEADSET_TESTS.md) · [Research and platform references](docs/REFERENCES.md) · [Record a benchmark](benchmarks/TEMPLATE.md)
 
 **Hands-only generative art for Quest 2 and Quest 3S** · Native OpenXR prototype · 0.2
-
-An artwork is a standalone Android app. It contains one small, trained model, its stereo renderer and an audio synthesizer. Every finger can change the picture and sound continuously. There is no start gesture, menu, controller binding or haptic output. Pinching is optional. No server, PC, model download or network permission is needed by the artwork during use.
 
 | Tide | Lattice |
 |---|---|
@@ -12,6 +14,8 @@ An artwork is a standalone Android app. It contains one small, trained model, it
 | Sweep to accelerate the strands. Open your hands to expand the form. | Fold fingers to contract the shell. Fan them to change its weave. |
 
 These are actual left-eye frames from a Linux OpenGL ES test with simulated joint poses. The examples share a ten-second hand performance with zero thumb–index pinch input. They have separate models, geometry and musical responses. Read [verification and device checks](TESTS.md) for what has been tested. Physical Quest testing is pending.
+
+An artwork is a standalone Android app. It contains one small, trained model, its stereo renderer and an audio synthesizer. Every finger can change the picture and sound continuously. There is no start gesture, menu, controller binding or haptic output. Pinching is optional. No server, PC, model download or network permission is needed by the artwork during use.
 
 ## Play with one or both hands
 
