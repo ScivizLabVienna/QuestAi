@@ -123,3 +123,7 @@ A future room-aware work could add a separate asynchronous, locally packaged per
 ## Platform references
 
 [Hand tracking and data use](https://developers.meta.com/vr/documentation/native/android/mobile-hand-tracking/) · [OpenXR hand joints](https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_EXT_hand_tracking) · [OpenXR loader](https://central.sonatype.com/artifact/org.khronos.openxr/openxr_loader_for_android/1.1.53) · [Meta developer setup](https://developers.meta.com/vr/documentation/native/android/mobile-device-setup/) · [Camera API](https://developers.meta.com/vr/documentation/native/android/pca-native-overview/) · [Quest 2 lifecycle](https://developers.meta.com/vr/blog/meta-quest-2-quest-pro-end-of-feature-development-what-to-know/)
+
+## License
+
+ScivizLab Vienna licenses its original code, models, artwork and documentation under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Third-party components, including the Khronos OpenXR loader, retain their own licenses.
