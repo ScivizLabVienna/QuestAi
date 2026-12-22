@@ -29,3 +29,11 @@ digits: build/finger_check build/expression_check build/voice_check
 	./build/voice_check
 hands: build/hand_check
 	./build/hand_check
+
+.PHONY: contact material-board
+build/membrane_check: tests/membrane_trace.h core/membrane.h core/material.h core/chimes.h models/nacre.h models/ember.h
+contact: build/membrane_check
+	./build/membrane_check
+material-board:
+	python3 bare/verify.py
+test: contact
