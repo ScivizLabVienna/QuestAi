@@ -27,5 +27,7 @@ digits: build/finger_check build/expression_check build/voice_check
 	./build/finger_check
 	./build/expression_check
 	./build/voice_check
-hands: build/hand_check
+build/recenter_check: tests/performance.h
+hands: build/hand_check build/recenter_check
 	./build/hand_check
+	./build/recenter_check

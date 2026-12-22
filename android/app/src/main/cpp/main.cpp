@@ -8,6 +8,7 @@
 #include <openxr/openxr_platform.h>
 #include "artwork_host.h"
 #include "hand_tracking.h"
+#include "local_space.h"
 #include <algorithm>
 #include <cstring>
 #include <cstdio>
@@ -42,6 +43,7 @@ struct Shell {
     XrSystemId system=XR_NULL_SYSTEM_ID;
     XrSession session=XR_NULL_HANDLE;
     XrSpace local=XR_NULL_HANDLE, head=XR_NULL_HANDLE;
+    LocalSpaceChanges localChanges;
     XrHandTrackerEXT trackers[2]{};
     PFN_xrLocateHandJointsEXT locateHand=nullptr;
     PFN_xrDestroyHandTrackerEXT destroyHand=nullptr;
@@ -222,6 +224,10 @@ struct Shell {
             if(result==XR_EVENT_UNAVAILABLE) return true;
             if(XR_FAILED(result)) return error("xrPollEvent",result);
             if(buffer.type==XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING){quit=true;return true;}
+            if(buffer.type==XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING) {
+                localChanges.observe(session,*reinterpret_cast<const XrEventDataReferenceSpaceChangePending*>(&buffer));
+                continue;
+            }
             if(buffer.type!=XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) continue;
             const auto& change=*reinterpret_cast<const XrEventDataSessionStateChanged*>(&buffer);
             if(change.session!=session) continue;
@@ -265,6 +271,7 @@ struct Shell {
 
     void update(XrTime time) {
         ArtPose p{}; p.qw=1;
+        p.localSpaceChanged=localChanges.advance(time);
         XrSpaceLocation h{XR_TYPE_SPACE_LOCATION};
         if(XR_SUCCEEDED(xrLocateSpace(head,local,time,&h)) && (h.locationFlags&trackedPose)==trackedPose) {
             p.head=true;
